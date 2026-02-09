@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" class="h-full bg-neutral-100 dark:bg-neutral-950">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Контент-календарь Kanban</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class', theme: { extend: { colors: { accent: '#ec4899' } } } };
+    </script>
+    <style>.drop-zone-active{outline:2px dashed #ec4899;outline-offset:4px;}</style>
+  </head>
+  <body class="h-full text-neutral-800 dark:text-neutral-100">
+    <div class="flex h-full overflow-hidden">
+      <aside id="sidebar" class="w-64 shrink-0 border-r border-neutral-200 bg-white p-4 transition-transform duration-300 dark:border-neutral-800 dark:bg-neutral-900 lg:translate-x-0">
+        <div class="mb-8 flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Рабочее пространство</h2>
+          <button id="closeSidebar" class="rounded-md p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 lg:hidden">✕</button>
+        </div>
+        <nav class="space-y-2 text-sm">
+          <a href="#" class="block rounded-lg px-3 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800">Панель</a>
+          <button data-view="board" class="view-btn block w-full rounded-lg bg-pink-50 px-3 py-2 text-left font-medium text-accent dark:bg-pink-500/10">Доска постов</button>
+          <button data-view="create" class="view-btn block w-full rounded-lg px-3 py-2 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800">Создание и согласование</button>
+          <a href="#" class="block rounded-lg px-3 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800">Команда</a>
+          <a href="#" class="block rounded-lg px-3 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800">Отчеты</a>
+          <a href="#integrations" class="block rounded-lg px-3 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800">Интеграции</a>
+          <a href="#stats" class="block rounded-lg px-3 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800">Статистика</a>
+        </nav>
+      </aside>
+
+      <main class="flex-1 overflow-auto">
+        <header class="sticky top-0 z-20 border-b border-neutral-200 bg-white/95 px-4 py-4 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95 sm:px-6">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="openSidebar" class="rounded-lg border border-neutral-200 px-3 py-2 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800 lg:hidden">☰</button>
+            <h1 class="mr-auto text-xl font-semibold">Контент-календарь</h1>
+            <label class="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"><span>Исполнитель</span><select class="bg-transparent text-sm outline-none"><option>Все</option><option>Alex</option><option>Mina</option><option>Jules</option></select></label>
+            <label class="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"><span>Тег</span><select class="bg-transparent text-sm outline-none"><option>Все</option><option>SEO</option><option>Campaign</option><option>Social</option></select></label>
+            <input type="text" value="Апр 01 - Апр 30" class="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800" aria-label="Период" />
+            <button class="relative rounded-lg border border-neutral-200 p-2 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800" aria-label="Уведомления">🔔<span class="absolute right-1 top-1 h-2 w-2 rounded-full bg-accent"></span></button>
+            <button id="toggleTheme" class="rounded-lg border border-neutral-200 px-3 py-2 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800">🌗</button>
+          </div>
+        </header>
+
+        <div id="boardView">
+          <section class="p-4 sm:p-6">
+            <div class="grid min-w-max gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <div class="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-900/60"><div class="mb-3 flex items-center justify-between"><h2 class="font-medium">Идеи</h2><span class="rounded-full bg-neutral-200 px-2 py-0.5 text-xs dark:bg-neutral-700">3</span></div><div class="drop-zone space-y-3" data-zone="idea"></div></div>
+              <div class="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-900/60"><div class="mb-3 flex items-center justify-between"><h2 class="font-medium">В работе</h2><span class="rounded-full bg-neutral-200 px-2 py-0.5 text-xs dark:bg-neutral-700">2</span></div><div class="drop-zone space-y-3" data-zone="progress"></div></div>
+              <div class="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-900/60"><div class="mb-3 flex items-center justify-between"><h2 class="font-medium">Проверка</h2><span class="rounded-full bg-neutral-200 px-2 py-0.5 text-xs dark:bg-neutral-700">2</span></div><div class="drop-zone space-y-3" data-zone="review"></div></div>
+              <div class="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-900/60"><div class="mb-3 flex items-center justify-between"><h2 class="font-medium">Готово к публикации</h2><span class="rounded-full bg-neutral-200 px-2 py-0.5 text-xs dark:bg-neutral-700">1</span></div><div class="drop-zone space-y-3" data-zone="ready"></div></div>
+            </div>
+          </section>
+
+          <section class="grid gap-4 px-4 pb-24 sm:px-6 xl:grid-cols-2">
+            <article id="integrations" class="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+              <h2 class="text-base font-semibold">Подключение соцсетей по API</h2>
+              <p class="mb-4 text-sm text-neutral-500 dark:text-neutral-400">Подключите Instagram, Telegram и VKontakte для планирования и публикации.</p>
+              <div class="space-y-3">
+                <div class="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800/70 sm:flex-row sm:items-center sm:justify-between"><div><h3 class="font-medium">Instagram</h3><p class="text-xs text-neutral-500 dark:text-neutral-400">@content.team</p></div><div class="flex items-center gap-2"><span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Подключен</span><button class="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs">Переподключить API</button></div></div>
+                <div class="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800/70 sm:flex-row sm:items-center sm:justify-between"><div><h3 class="font-medium">Telegram</h3><p class="text-xs text-neutral-500 dark:text-neutral-400">Нужен токен бота</p></div><div class="flex items-center gap-2"><span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">Не подключен</span><button class="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs">Подключить API</button></div></div>
+                <div class="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800/70 sm:flex-row sm:items-center sm:justify-between"><div><h3 class="font-medium">VKontakte</h3><p class="text-xs text-neutral-500 dark:text-neutral-400">Нужен токен группы</p></div><div class="flex items-center gap-2"><span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">Не подключен</span><button class="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs">Подключить API</button></div></div>
+              </div>
+            </article>
+            <article id="stats" class="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+              <h2 class="text-base font-semibold">Статистика</h2><p class="mb-4 text-sm text-neutral-500 dark:text-neutral-400">Снимок ключевых метрик текущего цикла.</p>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div class="rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800/70"><p class="text-xs text-neutral-500">Публикаций за неделю</p><p class="mt-1 text-xl font-semibold">18</p><p class="text-xs text-accent">+12%</p></div>
+                <div class="rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800/70"><p class="text-xs text-neutral-500">Средний ER</p><p class="mt-1 text-xl font-semibold">5.8%</p><p class="text-xs text-accent">+0.9%</p></div>
+                <div class="rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800/70"><p class="text-xs text-neutral-500">Запланировано постов</p><p class="mt-1 text-xl font-semibold">27</p><p class="text-xs text-accent">+4</p></div>
+                <div class="rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800/70"><p class="text-xs text-neutral-500">Проверка backlog</p><p class="mt-1 text-xl font-semibold">6</p><p class="text-xs text-accent">-2</p></div>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <section id="createView" class="hidden p-4 sm:p-6">
+          <div class="mb-4 rounded-2xl border border-pink-200 bg-pink-50 p-4 text-sm text-pink-700 dark:border-pink-500/30 dark:bg-pink-500/10 dark:text-pink-300">
+            Страница создания поста: контент-менеджер выбирает аккаунт и календарь, отправляет на проверку. После одобрения директором (admin) пост автоматически уходит в API социальной сети.
+          </div>
+          <div class="grid gap-4 xl:grid-cols-3">
+            <form class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 xl:col-span-2">
+              <h2 class="text-base font-semibold">Создание поста</h2>
+              <input class="w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800" placeholder="Заголовок поста" />
+              <textarea class="h-28 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800" placeholder="Текст поста / подпись"></textarea>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="text-sm">Аккаунт
+                  <select class="mt-1 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"><option>Instagram @content.team</option><option>Telegram @contentbot</option><option>VKontakte /brand-group</option></select>
+                </label>
+                <label class="text-sm">Слот в календаре
+                  <input type="datetime-local" class="mt-1 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+                </label>
+              </div>
+              <label class="block text-sm">Медиафайлы (до 10)
+                <input id="mediaInput" type="file" multiple class="mt-1 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+              </label>
+              <p id="mediaHint" class="text-xs text-neutral-500">Файлы не выбраны</p>
+              <button type="button" id="sendReview" class="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white">Отправить на проверку</button>
+            </form>
+
+            <article class="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+              <h3 class="mb-3 font-semibold">Этапы согласования</h3>
+              <ol class="space-y-2 text-sm">
+                <li class="rounded-lg bg-neutral-100 p-2 dark:bg-neutral-800">1. Черновик создан</li>
+                <li id="s-review" class="rounded-lg bg-neutral-100 p-2 dark:bg-neutral-800">2. Отправлено на проверку</li>
+                <li id="s-admin" class="rounded-lg bg-neutral-100 p-2 dark:bg-neutral-800">3. Одобрение директором (админ)</li>
+                <li id="s-api" class="rounded-lg bg-neutral-100 p-2 dark:bg-neutral-800">4. Публикация через API соцсети</li>
+              </ol>
+              <div class="mt-3 flex gap-2">
+                <button type="button" id="approveBtn" class="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs">Одобрить как директор</button>
+                <button type="button" id="publishBtn" class="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs">Отправить в API</button>
+              </div>
+              <div class="mt-3"><p class="mb-1 text-xs text-neutral-500">Медиафайлы для проверяющего:</p><ul id="reviewMediaList" class="space-y-1 text-xs"></ul></div><p id="apiLog" class="mt-3 text-xs text-neutral-500">Статус: ожидает проверки</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <button class="fixed bottom-6 right-6 rounded-full bg-accent px-5 py-3 font-medium text-white shadow-lg shadow-pink-500/30 transition hover:scale-105">+ Новый пост</button>
+
+    <template id="cardTemplate"><article class="kanban-card cursor-grab rounded-xl border border-neutral-200 bg-white p-3 shadow-sm dark:border-neutral-700 dark:bg-neutral-800" draggable="true"><div class="mb-2 flex items-start justify-between gap-2"><h3 class="text-sm font-medium"></h3><span class="status-tag rounded-full px-2 py-0.5 text-xs font-medium"></span></div><div class="mb-3 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400"><span class="due-date"></span><img class="h-7 w-7 rounded-full" alt="Исполнитель avatar" /></div><div class="flex gap-3 text-xs text-neutral-500 dark:text-neutral-400"><span class="comments">💬 0</span><span class="attachments">📎 0</span></div></article></template>
+
+    <script>
+      const cards=[{title:'Тизер весенней кампании',due:'Апр 08',avatar:'https://i.pravatar.cc/40?img=12',comments:3,attachments:1,status:['Идеи','bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300'],zone:'idea'},{title:'Лонгрид: обзор AI-трендов',due:'Апр 10',avatar:'https://i.pravatar.cc/40?img=32',comments:2,attachments:4,status:['Черновик','bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'],zone:'idea'},{title:'Текст для карусели',due:'Апр 06',avatar:'https://i.pravatar.cc/40?img=47',comments:7,attachments:2,status:['В работе','bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'],zone:'progress'},{title:'Лендинг вебинара Q2',due:'Апр 12',avatar:'https://i.pravatar.cc/40?img=55',comments:5,attachments:6,status:['Заблокировано','bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'],zone:'progress'},{title:'Рассылка об обновлении продукта',due:'Апр 05',avatar:'https://i.pravatar.cc/40?img=24',comments:4,attachments:3,status:['Проверка','bg-cyan-100 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300'],zone:'review'},{title:'SEO-обновление страницы цен',due:'Апр 09',avatar:'https://i.pravatar.cc/40?img=17',comments:1,attachments:2,status:['Проверка QA','bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300'],zone:'review'},{title:'Анонс апрельского запуска',due:'Апр 03',avatar:'https://i.pravatar.cc/40?img=66',comments:9,attachments:5,status:['Одобрено','bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'],zone:'ready'},{title:'Интервью с креатором',due:'Апр 14',avatar:'https://i.pravatar.cc/40?img=29',comments:0,attachments:1,status:['Бэклог','bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300'],zone:'idea'}];
+      const template=document.getElementById('cardTemplate');cards.forEach((c)=>{const n=template.content.firstElementChild.cloneNode(true);n.querySelector('h3').textContent=c.title;n.querySelector('.due-date').textContent=`Срок ${c.due}`;n.querySelector('img').src=c.avatar;n.querySelector('.comments').textContent=`💬 ${c.comments}`;n.querySelector('.attachments').textContent=`📎 ${c.attachments}`;const t=n.querySelector('.status-tag');t.textContent=c.status[0];t.className+=` ${c.status[1]}`;document.querySelector(`[data-zone='${c.zone}']`).appendChild(n);});
+      let draggedCard=null;document.addEventListener('dragstart',(e)=>{if(e.target.classList.contains('kanban-card')){draggedCard=e.target;e.target.classList.add('opacity-60');}});document.addEventListener('dragend',(e)=>{if(e.target.classList.contains('kanban-card')){e.target.classList.remove('opacity-60');draggedCard=null;document.querySelectorAll('.drop-zone').forEach((z)=>z.classList.remove('drop-zone-active'));}});document.querySelectorAll('.drop-zone').forEach((z)=>{z.addEventListener('dragover',(e)=>{e.preventDefault();z.classList.add('drop-zone-active');});z.addEventListener('dragleave',()=>z.classList.remove('drop-zone-active'));z.addEventListener('drop',(e)=>{e.preventDefault();z.classList.remove('drop-zone-active');if(draggedCard)z.appendChild(draggedCard);});});
+      const sidebar=document.getElementById('sidebar');document.getElementById('openSidebar').onclick=()=>sidebar.classList.remove('-translate-x-full');document.getElementById('closeSidebar').onclick=()=>sidebar.classList.add('-translate-x-full');if(window.innerWidth<1024)sidebar.classList.add('-translate-x-full');document.getElementById('toggleTheme').onclick=()=>document.documentElement.classList.toggle('dark');
+      const boardView=document.getElementById('boardView');const createView=document.getElementById('createView');document.querySelectorAll('.view-btn').forEach((b)=>{b.onclick=()=>{document.querySelectorAll('.view-btn').forEach((x)=>x.classList.remove('bg-pink-50','text-accent','font-medium','dark:bg-pink-500/10'));b.classList.add('bg-pink-50','text-accent','font-medium','dark:bg-pink-500/10');if(b.dataset.view==='create'){boardView.classList.add('hidden');createView.classList.remove('hidden');}else{createView.classList.add('hidden');boardView.classList.remove('hidden');}}});
+
+      const mediaInput=document.getElementById('mediaInput');
+      const mediaHint=document.getElementById('mediaHint');
+      const reviewMediaList=document.getElementById('reviewMediaList');
+      let selectedMediaNames=[];
+      mediaInput.onchange=()=>{
+        const files=[...mediaInput.files];
+        if(files.length>10){
+          mediaHint.textContent='Можно выбрать максимум 10 файлов.';
+          mediaInput.value='';
+          selectedMediaNames=[];
+          reviewMediaList.innerHTML='';
+          return;
+        }
+        selectedMediaNames=files.map((f)=>f.name);
+        mediaHint.textContent=selectedMediaNames.length?`Выбрано файлов: ${selectedMediaNames.length}`:'Файлы не выбраны';
+      };
+
+      const review=document.getElementById('s-review'),admin=document.getElementById('s-admin'),api=document.getElementById('s-api'),log=document.getElementById('apiLog');
+      document.getElementById('sendReview').onclick=()=>{review.classList.add('bg-pink-100','text-pink-700','dark:bg-pink-500/20');log.textContent='Статус: ожидает одобрения директора';reviewMediaList.innerHTML=selectedMediaNames.length?selectedMediaNames.map((n)=>`<li class=\"rounded bg-neutral-100 p-1 dark:bg-neutral-800\">📎 ${n}</li>`).join(''):'<li class=\"rounded bg-neutral-100 p-1 dark:bg-neutral-800\">Нет вложений</li>';};
+      document.getElementById('approveBtn').onclick=()=>{admin.classList.add('bg-emerald-100','text-emerald-700','dark:bg-emerald-500/20');log.textContent='Статус: одобрено директором';};
+      document.getElementById('publishBtn').onclick=()=>{api.classList.add('bg-indigo-100','text-indigo-700','dark:bg-indigo-500/20');log.textContent='Статус: опубликовано через API ✅';};
+    </script>
+  </body>
+</html>
